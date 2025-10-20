@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kaiburr-app-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kaiburr-app
+  template:
+    metadata:
+      labels:
+        app: kaiburr-app
+    spec:
+      containers:
+      - name: kaiburr-app
+        image: sannntho/kaiburr-task-2:latest # <-- Your Docker Hub image
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SPRING_DATA_MONGODB_URI
+          value: "mongodb://mongo-service:27017/taskdb" # <-- Connects to the Mongo service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kaiburr-app-service
+spec:
+  selector:
+    app: kaiburr-app
+  type: LoadBalancer # <-- Makes it accessible from outside
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
